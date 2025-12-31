@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Test for Kids</title>
+<style>
+    body {
+        font-family: 'Comic Sans MS', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: #ffefd5;
+    }
+
+    .container {
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        width: 400px;
+    }
+
+    h1 {
+        color: #ff6347;
+        margin-bottom: 20px;
+    }
+
+    .question {
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+
+    .options {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    button {
+        padding: 15px 25px;
+        font-size: 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+    }
+
+    .feedback {
+        margin-top: 20px;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .score, .timer {
+        margin-top: 10px;
+        font-size: 20px;
+        color: #333;
+    }
+
+    .level-selection button {
+        padding: 10px 20px;
+        margin: 10px;
+        font-size: 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        background-color: #34c759;
+        color: white;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Math Test</h1>
+    <div class="level-selection" id="level-selection">
+        <p>Select Level:</p>
+        <button onclick="startTest('easy')">Easy</button>
+        <button onclick="startTest('medium')">Medium</button>
+        <button onclick="startTest('hard')">Hard</button>
+    </div>
+
+    <div id="test-section" style="display:none;">
+        <div class="timer" id="timer">Time: 10</div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="score" id="score">Score: 0</div>
+    </div>
+</div>
+
+<script>
+let score = 0;
+let questionCount = 0;
+let maxQuestions = 5;
+let level = 'easy';
+let timerInterval;
+
+const levelSettings = {
+    easy: { max: 5, time: 10, range: 5 },   // numbers 0-5
+    medium: { max: 5, time: 8, range: 10 }, // numbers 0-10
+    hard: { max: 5, time: 6, range: 20 }    // numbers 0-20
+};
+
+function startTest(selectedLevel) {
+    level = selectedLevel;
+    score = 0;
+    questionCount = 0;
+    maxQuestions = levelSettings[level].max;
+
+    document.getElementById('level-selection').style.display = 'none';
+    document.getElementById('test-section').style.display = 'block';
+    generateQuestion();
+}
+
+function generateQuestion() {
+    clearInterval(timerInterval);
+    const range = levelSettings[level].range;
+    const num1 = Math.floor(Math.random() * (range + 1));
+    const num2 = Math.floor(Math.random() * (range + 1));
+    const operator = Math.random() < 0.5 ? '+' : '-';
+    const correctAnswer = operator === '+' ? num1 + num2 : num1 - num2;
+
+    document.getElementById('question').textContent = `${num1} ${operator} ${num2} = ?`;
+
+    const options = [correctAnswer];
+    while (options.length < 4) {
+        let randomOption = Math.floor(Math.random() * (range * 2 + 1)) - range;
+        if (!options.includes(randomOption)) options.push(randomOption);
+    }
+
+    options.sort(() => Math.random() - 0.5); // Shuffle
+
+    const optionsDiv = document.getElementById('options');
+    optionsDiv.innerHTML = '';
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt, correctAnswer);
+        optionsDiv.appendChild(btn);
+    });
+
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('score').textContent = `Score: ${score}`;
+
+    startTimer(levelSettings[level].time, correctAnswer);
+}
+
+function checkAnswer(selected, correct) {
+    clearInterval(timerInterval);
+    const feedback = document.getElementById('feedback');
+    if (selected === correct) {
+        feedback.textContent = '🎉 Correct!';
+        feedback.style.color = 'green';
+        score++;
+    } else {
+        feedback.textContent = `❌ Oops! Correct answer: ${correct}`;
+        feedback.style.color = 'red';
+    }
+
+    document.getElementById('score').textContent = `Score: ${score}`;
+    questionCount++;
+
+    setTimeout(() => {
+        if (questionCount < maxQuestions) {
+            generateQuestion();
+        } else {
+            endTest();
+        }
+    }, 1500);
+}
+
+function startTimer(seconds, correctAnswer) {
+    let timeLeft = seconds;
+    const timerDiv = document.getElementById('timer');
+    timerDiv.textContent = `Time: ${timeLeft}`;
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDiv.textContent = `Time: ${timeLeft}`;
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            checkAnswer(null, correctAnswer); // auto wrong
+        }
+    }, 1000);
+}
+
+function endTest() {
+    document.getElementById('question').textContent = '✅ Test Over!';
+    document.getElementById('options').innerHTML = '';
+    document.getElementById('feedback').textContent = `Your Score: ${score} / ${maxQuestions}`;
+    document.getElementById('timer').textContent = '';
+}
+</script>
+</body>
+</html>
